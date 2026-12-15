@@ -9,7 +9,7 @@ const MODES = {
 const freshHistory = () => ({ loss: [], valLoss: [], acc: [], valAcc: [] });
 
 const state = {
-  page: "understand", visited: new Set(), logs: {}, mode: "fast", loadStatus: null,
+  page: "understand", logs: {}, mode: "fast", loadStatus: null,
   data: null, model: null, history: freshHistory(), trainedWith: null,
   training: false, run: 0, progress: 0, result: null,
   testModel: null, testMeta: null, sentence: "",
@@ -600,17 +600,8 @@ const VIEWS = { understand: viewUnderstand, solution: viewSolution, data: viewDa
 function render() {
   const index = PAGES.findIndex((p) => p.id === state.page);
   const page = PAGES[index];
-  state.visited.add(page.id);
   $("tooltip").hidden = true;
 
-  const steps = ["Understand the problem", "Find the solution using technology", "Train the model", "Implement the solution"];
-  $("progress-bar").replaceChildren(...steps.map((name, i) => {
-    const pages = PAGES.filter((p) => p.step === i + 1);
-    const here = page.step === i + 1;
-    const done = !here && pages.every((p) => state.visited.has(p.id));
-    return el("li", { class: here ? "here" : done ? "done" : "", "aria-current": here ? "step" : null },
-      `${done ? "✓ " : ""}${i + 1}. ${name}${i === 2 ? " (a data, b technique, c evaluation)" : ""}`);
-  }));
   $("step-list").replaceChildren(...PAGES.map((p) =>
     button(p.nav, () => go(p.id), { "aria-current": p.id === page.id ? "page" : null })));
 
@@ -632,7 +623,7 @@ function render() {
 
 function go(id, focus = true) {
   state.page = id;
-  if (!state.logs[id] && PAGES.find((p) => p.id === id).points) log(`Opened: ${PAGES.find((p) => p.id === id).title}.`);
+  if (!state.logs[id] && PAGES.find((p) => p.id === id).points) log(`Opened: ${PAGES.find((p) => p.id === id).title}`);
   render();
   if (focus) { $("page").focus({ preventScroll: true }); scrollTo(0, 0); }
   if (id === "implement" && !state.testModel && ML.savedMeta()) loadSaved();
@@ -645,7 +636,7 @@ async function reset() {
   else disposeModel();
   useTestModel(null, null);
   await ML.forget();
-  Object.assign(state, { visited: new Set(), logs: {}, sentence: "", mode: "fast", loadStatus: null });
+  Object.assign(state, { logs: {}, sentence: "", mode: "fast", loadStatus: null });
   go("understand");
   log("Everything was reset.");
 }

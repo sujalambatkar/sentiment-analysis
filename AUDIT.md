@@ -13,7 +13,7 @@ Checked by running `index.html` in Chrome with Playwright: Fast and Full trainin
 | ID | Requirement | Before | Now | Evidence |
 |---|---|---|---|---|
 | R1 | Static site, no install | Met | Met | `web_app/index.html`; opens from `file://` and from a static server |
-| R2 | 4-step framework and progress bar | Missing | Met | `web_app/index.html:20`, `web_app/app.js:658`, pages in `web_app/content.js:6` |
+| R2 | 4-step framework and progress bar | Missing | Partly removed | The progress bar was removed at your request. The four steps are still the page list (1 Problem, 2 Solution, 3a to 3c, 4 Testing) and the step titles |
 | R3 | "What is happening" numbered points | Partial | Met | `points` in `web_app/content.js:6-68`, shown by `render()` in `web_app/app.js:651` |
 | R4 | Live log | Missing | Met | `log()` in `web_app/app.js:33`; per-epoch lines in `startTraining` (`app.js:269`) |
 | R5 | Next/Back, step list, Reset | Partial | Met | `web_app/index.html:47-49`, `app.js:665`, `reset()` at `app.js:693` |
