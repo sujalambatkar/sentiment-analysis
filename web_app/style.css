@@ -121,3 +121,5 @@ input[type="file"] { border: 0; padding: 4px 0; }
   .code-heads span:first-child::after { content: ", followed by:"; }
   .steps li { font-size: .7rem; }
 }
+
+.big { background: #fff6d6; border-left: 6px solid #b07a00; border-radius: 8px; padding: 8px 14px; margin: 6px 0 12px; font-size: 1.05rem; font-weight: 600; }

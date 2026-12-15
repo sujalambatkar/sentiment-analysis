@@ -123,7 +123,7 @@ const decodeReview = (ids) => ids.slice(ids[0] === ML.START ? 1 : 0)
 function codePanel(pageId) {
   if (!CODE[pageId]) return "";
   return card("Code side by side",
-    el("p", { class: "hint" }, "Point at or tab to a row to match the lines. The JavaScript is the code this page really runs."),
+    el("p", { class: "hint" }, "Left: the Python from the course. Right: the JavaScript this page really runs. Point at a row to see which lines match."),
     el("div", { class: "code-heads" }, el("span", {}, "Course code (Python / Keras)"), el("span", {}, "This page (JavaScript / TensorFlow.js)")),
     ...CODE[pageId].map(([name, python]) => el("div", { class: "code-pair", tabindex: "0", "data-code": name },
       el("pre", {}, python), el("pre", {}, ML.snippets[name] || ""))));
@@ -172,7 +172,7 @@ function viewSolution() {
     card("Spot the pattern in real reviews", el("label", { for: "word" }, "A word to count"), input,
       el("div", { class: "row" }, button("Count it", count, { class: "primary" }),
         ...["love", "hate", "excellent", "awful", "the"].map((w) => button(w, () => { input.value = w; count(); }))), out),
-    card("The NLP process wheel", el("p", { class: "hint" }, "It goes round: after step 8 we start again, a bit wiser."),
+    card("The NLP process wheel", el("p", { class: "hint" }, "It is a cycle. After step 8 we go back to step 1, a bit wiser each time."),
       el("ol", { class: "wheel" }, ...WHEEL.map(([name, text]) => el("li", {}, el("strong", {}, name), el("br"), text)))),
   ];
 }
@@ -227,18 +227,18 @@ function viewData() {
     stageTracker(),
     card("What we loaded",
       el("p", {}, d.fullSize
-        ? `IMDB has ${(d.fullSize.train + d.fullSize.test).toLocaleString()} labelled reviews. To train quickly in a browser we use ${total.toLocaleString()} of them and the most common ${d.numWords.toLocaleString()} words.`
-        : `Fallback set: only ${total} short sentences and ${d.numWords} words.`),
+        ? `The full IMDB set has ${(d.fullSize.train + d.fullSize.test).toLocaleString()} reviews. To keep training quick, we use ${total.toLocaleString()} of them and only the ${d.numWords.toLocaleString()} most common words.`
+        : `Fallback set: only ${total} short sentences and ${d.numWords} different words.`),
       el("div", { class: "table-wrap" }, el("table", {},
         el("tr", {}, ...["Group", "Reviews", "Good", "Bad"].map((h) => el("th", {}, h))),
         ...sets.map(([name, set]) => el("tr", {}, ...[name, set.y.length, goodShare(set), set.y.length - goodShare(set)].map((v) => el("td", {}, String(v))))))),
-      el("h4", {}, "The split"),
+      el("h4", {}, "The three piles"),
       el("div", { class: "bar", "aria-hidden": "true" }, ...sets.map(([name, set], i) =>
         el("span", { style: `flex:${set.y.length};background:${colours[i]}` }, name)))),
-    card("Sample reviews", el("p", { class: "hint" }, "Keras stores reviews as word IDs, so turning them back into words loses capitals and punctuation."),
+    card("Sample reviews", el("p", { class: "hint" }, "The data stores each review as numbers. We turned them back into words, so capital letters and punctuation are gone."),
       samples, button("Show two more", () => { sampleAt += 1; showSamples(); })),
     card("Preprocessing one review",
-      el("p", { class: "hint" }, "Keras prepared IMDB with slightly different splitting: it keeps “it's” as one word, while \\w+ gives “it” and “s”."),
+      el("p", { class: "hint" }, "Small detail: the tokenizer used on typed sentences cuts “it's” into “it” and “s”. The IMDB data keeps “it's” as one word."),
       el("div", { class: "row" }, ...RAW_REVIEWS.map((r, i) => button(`Prepare review ${i + 1}`, () => preprocess(r)))), pipe),
   ];
 }
@@ -346,7 +346,7 @@ function viewTrain() {
     ].map((v) => el("td", {}, v))));
     nodes.push(card("The layers",
       el("div", { class: "table-wrap" }, el("table", {},
-        el("tr", {}, ...["Layer", "Output shape", "Numbers to learn"].map((h) => el("th", {}, h))), ...rows)),
+        el("tr", {}, ...["Layer", "Output shape", "Numbers it learns"].map((h) => el("th", {}, h))), ...rows)),
       el("p", {}, `Total parameters: ${state.model.countParams().toLocaleString()}. The course model, with 88,000 words, has 1,408,289.`)));
   }
   nodes.push(card("Loss and accuracy, live",
@@ -356,7 +356,7 @@ function viewTrain() {
   if (state.model && state.history.loss.length && !state.training && !state.data.isFallback) {
     const map = el("div");
     nodes.push(card("What the Embedding layer learned",
-      el("p", { class: "hint" }, "Each word has 16 numbers. We squash them to 2 so they can be drawn. Happy and unhappy words often drift to opposite sides."),
+      el("p", { class: "hint" }, "Each word has 16 numbers, but we can only draw 2. So we squash them down to 2. Words with similar meanings often end up near each other."),
       button("Draw the word map", () => {
         const groups = { happy: ["great", "excellent", "wonderful", "love", "best", "perfect", "enjoyed", "beautiful"],
           unhappy: ["bad", "awful", "terrible", "boring", "worst", "waste", "poor", "stupid"],
@@ -444,7 +444,7 @@ function viewEvaluate() {
       el("table", {}, el("tr", {}, ...["", "Model said good", "Model said bad"].map((h) => el("th", {}, h))),
         el("tr", {}, el("th", {}, "Really good"), el("td", {}, String(count(1, 1))), el("td", {}, String(count(1, 0)))),
         el("tr", {}, el("th", {}, "Really bad"), el("td", {}, String(count(0, 1))), el("td", {}, String(count(0, 0))))),
-      wrong.length ? el("h4", {}, "Its most confident mistakes") : null,
+      wrong.length ? el("h4", {}, "Mistakes it was very sure about") : null,
       ...wrong.map((i) => stage(`Really ${d.test.y[i] ? "good" : "bad"}, model gave ${r.probabilities[i].toFixed(2)}`,
         el("p", {}, decodeReview(d.test.x[i]).slice(0, 280) + " …")))));
   }
@@ -452,8 +452,8 @@ function viewEvaluate() {
   const best = h.valLoss.indexOf(Math.min(...h.valLoss)) + 1;
   nodes.push(card("Was it overfitting?",
     el("p", {}, best < h.valLoss.length
-      ? `Validation loss was lowest at epoch ${best}, then went up while training loss kept falling. After epoch ${best} the model was starting to memorise.`
-      : `Validation loss was still at its lowest in the last epoch (${best}), so this run shows no clear overfitting yet.`),
+      ? `The practice-test loss (orange) was lowest at epoch ${best}, then got worse while the training loss (blue) kept falling. After epoch ${best} the model started memorising instead of learning.`
+      : `The practice-test loss (orange) was still at its best in the last epoch (${best}), so there is no clear overfitting yet. Try Full mode and compare.`),
     el("div", { id: "loss-chart" }), el("div", { id: "acc-chart" })));
   nodes.push(card("Save the model",
     el("div", { class: "row" },
@@ -557,10 +557,10 @@ function analyseSentence(text, out, quiet) {
 
   const unknown = tokens.filter((t, i) => ids[i + 1] === ML.UNK);
   const reasons = [
-    unknown.length && `${unknown.length} word(s) are not in the model's vocabulary (${unknown.slice(0, 6).join(", ")}). It sees each one only as “unknown”.`,
-    tokens.length < 8 && `The text is very short. The model learned from long reviews, and here ${d.maxLen - ids.length} of the ${d.maxLen} inputs are just padding.`,
-    tokens.some((t) => ["not", "no", "never", "t"].includes(t)) && "It contains a “not” word. The model averages words and ignores their order, so it can miss what “not” changes.",
-    "Sarcasm can fool it. It learns which words appear in happy reviews, not what the writer really means.",
+    unknown.length && `${unknown.length} word(s) are new to the model (${unknown.slice(0, 6).join(", ")}). It cannot tell what they mean, so it treats each one as “unknown”.`,
+    tokens.length < 8 && `Your text is very short. The model learned from long reviews. Here, ${d.maxLen - ids.length} of the ${d.maxLen} slots are just zeros, so there is little to go on.`,
+    tokens.some((t) => ["not", "no", "never", "t"].includes(t)) && "It has a “not” word. The model mixes all the words together and ignores their order, so it can miss that “not” flips the meaning.",
+    "Sarcasm can fool it. The model learns which words show up in happy reviews. It does not understand what the writer really means.",
   ].filter(Boolean);
 
   const effects = checked.map((word, i) => [word, p - without[i]]);
@@ -571,7 +571,7 @@ function analyseSentence(text, out, quiet) {
         el("div", { class: "fill", style: `width:${p * 100}%` }), el("div", { class: "zone" })),
       el("div", { class: "scale" }, el("span", {}, "0 bad"), el("span", {}, "0.4 to 0.6: neutral zone"), el("span", {}, "1 good")),
       el("p", {}, `Probability of a good review: ${p.toFixed(4)}`),
-      neutral && el("p", { class: "banner" }, "Extra: neutral zone. The course model only knows good and bad. A score between 0.4 and 0.6 means it is close to guessing, so we flag it as unsure or neutral."),
+      neutral && el("p", { class: "banner" }, "Bonus: neutral zone. The course model only knows good or bad. A score between 0.4 and 0.6 means it is almost guessing, so we call it unsure or neutral."),
       el("h4", {}, "Why it might be wrong"), el("ul", {}, ...reasons.map((r) => el("li", {}, r)))),
     card("The pipeline for your sentence",
       stage("1. Raw text", el("p", {}, text)),
@@ -582,7 +582,7 @@ function analyseSentence(text, out, quiet) {
       stage("6. Probability", el("p", {}, p.toFixed(4))),
       stage("7. Decision", el("p", {}, `${p.toFixed(4)} ${value ? "≥" : "<"} 0.5, so: ${label}`))),
     card("Which words mattered?",
-      el("p", { class: "hint" }, "How much the probability changes because the word is there. + pushes towards good, − towards bad."),
+      el("p", { class: "hint" }, "We took each word out and checked how the answer changed. A plus (+) means the word pushes towards “good”. A minus (−) means it pushes towards “bad”."),
       el("div", { class: "chips" }, ...effects.map(([word, delta]) => el("span", {
         class: "chip " + (delta > 0.005 ? "good" : delta < -0.005 ? "bad" : ""),
       }, `${word} ${delta >= 0 ? "+" : "−"}${Math.abs(delta).toFixed(3)}`)))));
@@ -593,19 +593,19 @@ function analyseSentence(text, out, quiet) {
 function viewNlp() {
   const block = (title, ...items) => card(title, el("ul", {}, ...items.map((t) => el("li", {}, t))));
   return [
-    block("What is NLP?", "Natural Language Processing is how computers work with human language, written or spoken.",
-      "Translation, chatbots, voice assistants and spam filters all use it."),
-    block("What does NLP mean for sentiment analysis?", "It lets a computer read text and judge the feeling in it.",
-      "That can sum up thousands of comments in seconds."),
+    block("What is NLP?", "Natural Language Processing is teaching computers to work with human language, written or spoken.",
+      "Translators, chatbots, voice assistants and spam filters all use it."),
+    block("What does NLP mean for sentiment analysis?", "It lets a computer read text and guess the feeling in it: happy, unhappy or in between.",
+      "A company can then sort thousands of comments in seconds."),
     block("How NLP works",
-      "Tokens: the text is cut into small pieces, such as words.",
-      "Meaning: the pieces become numbers, and the computer learns which ones go together.",
-      "Processing emotions: it uses patterns from labelled examples to score the feeling.",
-      "Responding: it gives an answer, such as a label, a score or a reply."),
+      "1. Tokens: the text is cut into small pieces, such as words.",
+      "2. Meaning: the pieces become numbers, and the computer learns which ones are used together.",
+      "3. Processing emotions: it uses patterns from labelled examples to score the feeling.",
+      "4. Responding: it gives an answer, such as a label, a score or a reply."),
     card("Examples", el("table", {}, el("tr", {}, el("th", {}, "Sentence"), el("th", {}, "Feeling")),
       ...[["I love pizza!", "positive"], ["I hate waiting.", "negative"], ["I'm okay with the weather.", "neutral"]]
         .map(([a, b]) => el("tr", {}, el("td", {}, a), el("td", {}, b)))),
-    el("p", { class: "hint" }, "Some tools answer with three percentages: negative, neutral and positive. The course model is simpler: good or bad.")),
+    el("p", { class: "hint" }, "Some tools give three answers (negative, neutral, positive). Our course model gives two: good or bad.")),
   ];
 }
 
@@ -637,7 +637,7 @@ function renderQuiz(page) {
   const quiz = QUIZZES[page.id];
   const feedback = el("p", { "aria-live": "polite" });
   const show = (choice) => {
-    feedback.textContent = choice === quiz.answer ? `Correct. ${quiz.why}` : "Not quite. Have another look at the points and try again.";
+    feedback.textContent = choice === quiz.answer ? `Correct. ${quiz.why}` : "Not quite. Look back at the points on the left and try again.";
   };
   box.replaceChildren(el("h3", {}, "Check your understanding"), el("p", {}, quiz.q),
     el("div", { class: "quiz-options" }, ...quiz.options.map((text, i) => button(text, () => {
@@ -666,6 +666,8 @@ function render() {
     button(p.nav, () => go(p.id), { "aria-current": p.id === page.id ? "page" : null })));
 
   $("page-title").textContent = page.title;
+  $("big").textContent = page.big ? "Big idea: " + page.big : "";
+  $("big").hidden = !page.big;
   $("tool-tags").replaceChildren(...(page.tools || []).map((name) =>
     tip(name, `${TOOLS[name][0]} ${TOOLS[name][1]} Example: ${TOOLS[name][3]}`, "chip")));
   $("columns").classList.toggle("single", !page.points);
