@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teach the Computer: Happy or Unhappy Reviews</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p><a href="index.html">← Back to the Sentiment Analysis lab</a></p>
+    <header>
+      <h1>Teach the Computer to Read Reviews</h1>
+      <p>Can a computer tell if someone liked a movie? First you teach it with examples. Then you test what it learned.</p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Steps">
+      <button role="tab" id="tab-train" aria-controls="panel-train" aria-selected="true">1. Training</button>
+      <button role="tab" id="tab-test" aria-controls="panel-test" aria-selected="false" tabindex="-1">2. Testing</button>
+    </div>
+
+    <section role="tabpanel" id="panel-train" aria-labelledby="tab-train">
+      <h2>Step A: Give the computer examples</h2>
+      <p>Each sentence has a label: <strong>Positive</strong> (they liked it) or <strong>Negative</strong> (they did not). Add your own, or remove any you disagree with.</p>
+
+      <form id="add-form" class="card">
+        <label for="new-text">Write a new example</label>
+        <input id="new-text" type="text" maxlength="200" autocomplete="off" placeholder="The songs in this film were lovely">
+        <div class="row">
+          <button type="submit" value="1" class="good">Add as Positive</button>
+          <button type="submit" value="0" class="bad">Add as Negative</button>
+        </div>
+        <p id="add-message" class="hint" aria-live="polite"></p>
+      </form>
+
+      <div class="columns">
+        <div class="card list good-list">
+          <h3>Positive examples (<span id="count-good"></span>)</h3>
+          <ul id="list-good"></ul>
+        </div>
+        <div class="card list bad-list">
+          <h3>Negative examples (<span id="count-bad"></span>)</h3>
+          <ul id="list-bad"></ul>
+        </div>
+      </div>
+
+      <h2>Step B: Train</h2>
+      <p>The computer reads every example many times. Each time it makes a mistake, it changes the score of the words in that sentence a little.</p>
+      <div class="card">
+        <div class="row">
+          <button id="train-button" class="primary" type="button">Train my model</button>
+          <button id="reset-button" type="button">Start over</button>
+        </div>
+        <progress id="progress" max="60" value="0" aria-label="Training progress"></progress>
+        <p id="train-status" aria-live="polite">Not trained yet.</p>
+        <div id="learned" hidden>
+          <h3>What your model learned</h3>
+          <div class="columns">
+            <div><h4>Words that point to Positive</h4><div id="top-good" class="chips"></div></div>
+            <div><h4>Words that point to Negative</h4><div id="top-bad" class="chips"></div></div>
+          </div>
+          <button id="go-test" class="primary" type="button">Go to Testing</button>
+        </div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="panel-test" aria-labelledby="tab-test" hidden>
+      <h2>Test with a new sentence</h2>
+      <p>Write something that is <em>not</em> in your examples. That is how you find out if the computer really learned.</p>
+
+      <form id="test-form" class="card">
+        <label for="test-text">Your review</label>
+        <textarea id="test-text" rows="3" maxlength="500" placeholder="I enjoyed the story and the ending was great"></textarea>
+        <button type="submit" class="primary">Check my sentence</button>
+        <p id="test-message" class="hint" aria-live="polite"></p>
+      </form>
+
+      <div id="results" hidden>
+        <div class="card" id="mine" aria-live="polite">
+          <h3>Your model</h3>
+          <p class="answer" id="mine-answer"></p>
+          <meter id="mine-meter" min="0" max="100" aria-label="How positive your model thinks it is"></meter>
+          <p id="mine-detail" class="hint"></p>
+          <div id="mine-words" class="chips"></div>
+        </div>
+
+        <div class="card" id="feedback">
+          <p><strong>What is the true answer for your sentence?</strong></p>
+          <div class="row">
+            <button type="button" class="good" data-truth="1">It is Positive</button>
+            <button type="button" class="bad" data-truth="0">It is Negative</button>
+          </div>
+          <p id="feedback-message" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Scoreboard</h3>
+        <p id="score"></p>
+      </div>
+
+      <div class="card">
+        <h3>Challenges</h3>
+        <ol>
+          <li>Try the sentence "This film was not good". What happens? Why do you think so?</li>
+          <li>Use a word your model has never seen. Then add an example with that word and train again.</li>
+          <li>Write a sentence that fools your model. Can you add examples so that it gets it right?</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      <p>Everything you type stays in this browser. Nothing is sent anywhere. Do not type names or other personal details on shared computers.</p>
+    </footer>
+  </main>
+
+  <script src="warmup.js"></script>
+</body>
+</html>
