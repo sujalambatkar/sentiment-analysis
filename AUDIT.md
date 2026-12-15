@@ -22,7 +22,7 @@ Checked by running `index.html` in Chrome with Playwright: Fast and Full trainin
 | R8 | TensorFlow.js network like the course | Missing | Met | `ML.buildModel` (`web_app/ml.js:83`); layer table in `viewTrain` (`app.js:327`) |
 | R9 | Live loss and accuracy charts | Missing | Met | `lineChart` (`web_app/charts.js:13`), `drawCharts` (`app.js:320`) |
 | R10 | Measured test accuracy | Missing | Met | `ML.evaluate` (`ml.js:110`), `viewEvaluate` (`app.js:421`). Nothing is hard-coded |
-| R11 | Save and load the model | Missing | Met | IndexedDB `ML.save`/`ML.load` (`ml.js:143,154`); single-file download `ML.toFile` (`ml.js:175`) |
+| R11 | Save and load the model | Missing | Met | IndexedDB `ML.save`/`ML.load` (`ml.js:143,154`); the model stays in the browser's own storage (no download, by design) |
 | R12 | Type a sentence and analyse | Met | Met | `viewImplement` (`app.js:509`) |
 | R13 | Visible pipeline stages | Missing | Met | `analyseSentence` (`app.js:543`), seven stages |
 | R14 | Confidence bar and why it may be wrong | Partial | Met | Confidence bar and reasons in `analyseSentence`; reasons depend on the sentence |
@@ -30,7 +30,7 @@ Checked by running `index.html` in Chrome with Playwright: Fast and Full trainin
 | R16 | Tech Stack page and tooltips | Missing | Met | `TOOLS` (`content.js:94`, 15 tools), `viewTools` (`app.js:612`), tooltips via `tip()` (`app.js:58`) |
 | R17 | Python and JavaScript side by side | Missing | Removed at your request | The side-by-side code panel was taken out of every step. The Tech Stack page still shows one Python line and its JavaScript equivalent for each tool (`viewTools`, `web_app/app.js`) |
 | R18 | NLP section | Missing | Met | `viewNlp` (`app.js:593`) with the three example sentences; wheel in `viewSolution` |
-| R19 | Quizzes and glossary | Missing | Met | `QUIZZES` (`content.js:139`), one for each of the 4 steps; `GLOSSARY`, `viewGlossary` |
+| R19 | Quizzes and glossary | Missing | Partly removed | The check-your-understanding questions were taken out at your request. The glossary remains (`GLOSSARY`, `viewGlossary`) |
 | R20 | Phone and laptop, keyboard, contrast | Partial | Met, with a caveat | No horizontal overflow at 375 px or 1280 px on any page. Tooltips and code rows are keyboard reachable. Contrast was checked by eye and by the chart palette check only, not with an automated audit |
 | R21 | Graceful fallback | Missing | Met | `loadData` (`app.js:87`), `web_app/data/fallback.js`, banner. Add `?fallback` to the address to see it |
 

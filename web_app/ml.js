@@ -131,39 +131,8 @@ const ML = (() => {
     try { await tf.io.removeModel(SAVE_URL); } catch (e) { /* nothing was saved */ }
   }
 
-  const toBase64 = (buffer) => {
-    const bytes = new Uint8Array(buffer);
-    let text = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return btoa(text);
-  };
-  const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer;
-
-  // One downloadable file holding the layers and the learned numbers.
-  async function toFile(model, meta) {
-    let file;
-    await model.save(tf.io.withSaveHandler(async (artifacts) => {
-      const weightData = await new Blob([].concat(artifacts.weightData)).arrayBuffer();
-      file = JSON.stringify({
-        meta, modelTopology: artifacts.modelTopology,
-        weightSpecs: artifacts.weightSpecs, weightData: toBase64(weightData),
-      });
-      return { modelArtifactsInfo: { dateSaved: new Date(), modelTopologyType: "JSON" } };
-    }));
-    return new Blob([file], { type: "application/json" });
-  }
-
-  async function fromFile(text) {
-    const file = JSON.parse(text);
-    const model = await tf.loadLayersModel(tf.io.fromMemory({
-      modelTopology: file.modelTopology, weightSpecs: file.weightSpecs,
-      weightData: fromBase64(file.weightData),
-    }));
-    return { model, meta: file.meta };
-  }
-
   return {
     PAD, START, UNK, tokenize, encode, padSequences, prepare, toTensors, buildModel,
-    train, evaluate, predictMany, decide, save, savedMeta, load, forget, toFile, fromFile,
+    train, evaluate, predictMany, decide, save, savedMeta, load, forget,
   };
 })();

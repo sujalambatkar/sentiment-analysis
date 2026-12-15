@@ -18,7 +18,7 @@ Teaching a computer to tell whether a movie review is good or bad. Course: Appli
 2. In Step 3b pick **Fast** (about 1 minute, about 84% accuracy) or **Full** (about 1.5 minutes, about 87%). Accuracy varies a little between runs.
 3. Ask students to find the point where validation stops improving, then press Save.
 4. In Step 4, have students try to fool the model. The sarcasm and "not" presets are good starting points.
-5. The **Tech Stack** page lists every tool and where it is used. The **Glossary** and the quiz at the end of each step support revision.
+5. The **Tech Stack** page lists every tool and where it is used. The **Glossary** supports revision.
 
 Students' text stays in the browser. Nothing is sent anywhere.
 

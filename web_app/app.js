@@ -9,7 +9,7 @@ const MODES = {
 const freshHistory = () => ({ loss: [], valLoss: [], acc: [], valAcc: [] });
 
 const state = {
-  page: "understand", visited: new Set(), logs: {}, quiz: {}, mode: "fast",
+  page: "understand", visited: new Set(), logs: {}, mode: "fast", loadStatus: null,
   data: null, model: null, history: freshHistory(), trainedWith: null,
   training: false, run: 0, progress: 0, result: null,
   testModel: null, testMeta: null, sentence: "",
@@ -385,19 +385,11 @@ async function saveModel() {
     const meta = makeMeta();
     await ML.save(state.model, meta);
     state.testMeta = meta;
-    log("Saved the model in this browser. Step 4 can load it now.");
+    log("Saved the model inside this browser. Step 4 can load it now.");
   } catch (error) {
-    fail(error, "saving (try the download button instead)");
+    fail(error, "saving (this browser may block storage; try a normal, non-private window)");
   }
   render();
-}
-
-async function downloadModel() {
-  const blob = await ML.toFile(state.model, makeMeta());
-  const link = el("a", { href: URL.createObjectURL(blob), download: "SentimentAnalysisModel.tfjs.json" });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  log("Downloaded SentimentAnalysisModel.tfjs.json (like SentimentAnalysisModel.keras).");
 }
 
 function viewEvaluate() {
@@ -439,8 +431,7 @@ function viewEvaluate() {
     el("div", { id: "loss-chart" }), el("div", { id: "acc-chart" })));
   nodes.push(card("Save the model",
     el("div", { class: "row" },
-      button("Save in this browser", saveModel, { class: "primary" }),
-      button("Download as a file", downloadModel),
+      button("Save the model", saveModel, { class: "primary" }),
       state.testMeta && button("Go to Step 4: testing", () => go("implement"))),
     state.testMeta && el("p", {}, `Saved ${state.testMeta.saved}.`)));
   return nodes;
@@ -453,38 +444,36 @@ function useTestModel(model, meta) {
   state.testMeta = meta;
 }
 
+const showLoadStatus = (kind, text) => { state.loadStatus = { kind, text }; if (state.page === "implement") render(); };
+
 async function loadSaved() {
   const meta = ML.savedMeta();
-  if (!meta || !window.tf) return log("No saved model yet. Train one and save it, or load a model file.");
+  if (!meta || !window.tf) {
+    showLoadStatus("error", "There is no saved model yet. Go to Step 3b to train one, then press Save in Step 3c.");
+    log("No saved model found.");
+    return;
+  }
+  showLoadStatus("loading", "Loading the saved model…");
+  log("Loading the saved model from this browser…");
   try {
     const data = await loadData();
     checkFits(meta, data);
-    useTestModel(await ML.load(), meta);
+    const model = await ML.load();
+    await new Promise((resolve) => setTimeout(resolve, 600)); // long enough to see the loading message
+    useTestModel(model, meta);
     log(`Loaded the saved model (${meta.mode} mode, saved ${meta.saved}).`);
+    showLoadStatus("ok", `Model loaded and ready. ${meta.mode} mode, ${meta.accuracy === null ? "not tested yet" : "test accuracy " + percent(meta.accuracy)}.`);
+    $("sentence")?.focus();
   } catch (error) {
     fail(error, "loading the saved model");
+    showLoadStatus("error", "Could not load the saved model: " + (error.message || error));
   }
-  render();
 }
 
 function checkFits(meta, data) {
   if (meta.fallback !== data.isFallback || meta.numWords !== data.numWords || meta.maxLen !== data.maxLen) {
     throw new Error("this model was trained with a different word list");
   }
-}
-
-async function loadFile(file) {
-  if (!file) return;
-  try {
-    const data = await loadData();
-    const { model, meta } = await ML.fromFile(await file.text());
-    checkFits(meta, data);
-    useTestModel(model, meta);
-    log(`Loaded the model from ${file.name}.`);
-  } catch (error) {
-    fail(error, "reading that file");
-  }
-  render();
 }
 
 function viewImplement() {
@@ -494,27 +483,28 @@ function viewImplement() {
   input.value = state.sentence;
   input.oninput = () => { state.sentence = input.value; out.replaceChildren(); };
   const analyse = () => {
-    if (!state.testModel) { out.replaceChildren(el("p", {}, "Load a model first.")); return; }
+    if (!state.testModel) { out.replaceChildren(el("p", {}, "Load the dataset first (step 1).")); return; }
     analyseSentence(input.value, out);
   };
+  const status = state.loadStatus || (ready
+    ? { kind: "ok", text: `Model loaded and ready. ${state.testMeta.mode} mode, ${state.testMeta.accuracy === null ? "not tested yet" : "test accuracy " + percent(state.testMeta.accuracy)}.` }
+    : { kind: "idle", text: "Nothing is loaded yet. Press “Load dataset”." });
+  const loading = status.kind === "loading";
   const nodes = [
     card("1. Load the saved model",
-      el("p", {}, ready
-        ? `Model ready: ${state.testMeta.mode} mode, ${state.testMeta.accuracy === null ? "not yet evaluated" : "test accuracy " + percent(state.testMeta.accuracy)}.`
-        : "No model loaded yet."),
+      el("div", { class: "status " + status.kind, role: "status" }, (status.kind === "ok" ? "✓ " : "") + status.text),
       el("div", { class: "row" },
-        button("Load from this browser", loadSaved, { disabled: !window.tf }),
-        button("Go to training", () => go("train"))),
-      el("label", { for: "model-file" }, "Or load a downloaded model file"),
-      el("input", { id: "model-file", type: "file", accept: ".json", onchange: (e) => loadFile(e.target.files[0]) })),
-    card("2. Type a sentence",
-      el("label", { for: "sentence" }, "Enter the Text:"), input,
-      el("div", { class: "row" }, button("Analyse it", analyse, { class: "primary", disabled: !ready })),
-      el("p", { class: "hint" }, "Or try one of these:"),
+        button(loading ? "Loading…" : "Load dataset", loadSaved, { class: ready ? "" : "primary", disabled: !window.tf || loading }),
+        button("Go to training", () => go("train")))),
+    card("2. Try a sentence",
+      el("h4", {}, "Try one of these:"),
       el("div", { class: "row" }, ...PRESETS.map(([name, text]) => button(name, () => {
         input.value = state.sentence = text;
         analyse();
-      })))),
+      }, { disabled: !ready }))),
+      el("p", { class: "hint" }, "Or type your own sentence:"),
+      el("label", { for: "sentence" }, "Enter the Text:"), input,
+      el("div", { class: "row" }, button("Analyse it", analyse, { class: "primary", disabled: !ready }))),
     out,
   ];
   if (ready && state.sentence) analyseSentence(state.sentence, out, true);
@@ -607,27 +597,6 @@ function viewGlossary() {
 /* ---------- page frame ---------- */
 const VIEWS = { understand: viewUnderstand, solution: viewSolution, data: viewData, train: viewTrain,
   evaluate: viewEvaluate, implement: viewImplement, nlp: viewNlp, tools: viewTools, glossary: viewGlossary };
-// The quiz for step 3 sits at the end of step 3 (page 3c).
-const QUIZ_PAGES = new Set(Object.keys(QUIZZES));
-
-function renderQuiz(page) {
-  const box = $("quiz");
-  box.hidden = !QUIZ_PAGES.has(page.id);
-  if (box.hidden) return;
-  const quiz = QUIZZES[page.id];
-  const feedback = el("p", { "aria-live": "polite" });
-  const show = (choice) => {
-    feedback.textContent = choice === quiz.answer ? `Correct. ${quiz.why}` : "Not quite. Look back at the points on the left and try again.";
-  };
-  box.replaceChildren(el("h3", {}, "Check your understanding"), el("p", {}, quiz.q),
-    el("div", { class: "quiz-options" }, ...quiz.options.map((text, i) => button(text, () => {
-      state.quiz[page.id] = i;
-      show(i);
-      log(`Quiz answer: “${text}” (${i === quiz.answer ? "correct" : "try again"}).`);
-    }))), feedback);
-  if (page.id in state.quiz) show(state.quiz[page.id]);
-}
-
 function render() {
   const index = PAGES.findIndex((p) => p.id === state.page);
   const page = PAGES[index];
@@ -656,7 +625,6 @@ function render() {
 
   $("visual").replaceChildren(...VIEWS[page.id]());
   drawCharts();
-  renderQuiz(page);
   $("log").scrollTop = $("log").scrollHeight;
   $("back").disabled = index === 0;
   $("next").disabled = index === PAGES.length - 1;
@@ -671,13 +639,13 @@ function go(id, focus = true) {
 }
 
 async function reset() {
-  if (!confirm("Start again? This removes the trained model, the saved model, the logs and your quiz answers.")) return;
+  if (!confirm("Start again? This removes the trained model, the saved model and the logs.")) return;
   state.run += 1;
   if (state.training) state.model.stopTraining = true;
   else disposeModel();
   useTestModel(null, null);
   await ML.forget();
-  Object.assign(state, { visited: new Set(), logs: {}, quiz: {}, sentence: "", mode: "fast" });
+  Object.assign(state, { visited: new Set(), logs: {}, sentence: "", mode: "fast", loadStatus: null });
   go("understand");
   log("Everything was reset.");
 }

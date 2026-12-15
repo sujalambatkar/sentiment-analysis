@@ -109,21 +109,6 @@ const TOOLS = {
   "Saving / loading a model": ["Saving writes everything the model learned to a file. Loading reads it back.", "Training is slow and happens once. Using the model is fast and can happen many times.", ["evaluate", "implement"], "Model.save(\"SentimentAnalysisModel.keras\")", "await model.save(\"indexeddb://SentimentAnalysisModel\");"],
 };
 
-const QUIZZES = {
-  understand: { q: "Why is it hard to know how someone feels from a text message?",
-    options: ["The text has no face or voice tone to show the feeling", "Text messages are always too long", "Computers cannot store words"], answer: 0,
-    why: "Without a face or a voice, the same words can mean different things." },
-  solution: { q: "How does the computer learn which reviews are good?",
-    options: ["It watches the movies", "It finds patterns in examples that come with answers", "A person writes a rule for every possible sentence"], answer: 1,
-    why: "It sees many examples with the right answer and learns which words usually go with each." },
-  evaluate: { q: "Why do we test the model on reviews it did not train on?",
-    options: ["To make training faster", "To check that it really learned, not just memorised", "Because those reviews are shorter"], answer: 1,
-    why: "A model can memorise its training reviews. New reviews show what it really learned." },
-  implement: { q: "The model gives 0.83 for a sentence. What is its answer?",
-    options: ["bad review", "good review", "It cannot decide"], answer: 1,
-    why: "0.83 is higher than 0.5, so the answer is “good review”." },
-};
-
 const PRESETS = [
   ["Course example", "The movie was great!"],
   ["Clearly unhappy", "This was the worst film I have ever seen. The plot was boring and the acting was awful."],
