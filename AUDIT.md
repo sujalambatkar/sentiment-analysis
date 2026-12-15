@@ -28,7 +28,7 @@ Checked by running `index.html` in Chrome with Playwright: Fast and Full trainin
 | R14 | Confidence bar and why it may be wrong | Partial | Met | Confidence bar and reasons in `analyseSentence`; reasons depend on the sentence |
 | R15 | Preset sentences | Partial | Met | `PRESETS` (`content.js:154`), including sarcasm and unknown words |
 | R16 | Tech Stack page and tooltips | Missing | Met | `TOOLS` (`content.js:94`, 15 tools), `viewTools` (`app.js:612`), tooltips via `tip()` (`app.js:58`) |
-| R17 | Python and JavaScript side by side | Missing | Met | `codePanel` (`app.js:123`). The JavaScript is read from the real functions in `ml.js` with `Function.toString()`, so it cannot drift from what runs |
+| R17 | Python and JavaScript side by side | Missing | Removed at your request | The side-by-side code panel was taken out of every step. The Tech Stack page still shows one Python line and its JavaScript equivalent for each tool (`viewTools`, `web_app/app.js`) |
 | R18 | NLP section | Missing | Met | `viewNlp` (`app.js:593`) with the three example sentences; wheel in `viewSolution` |
 | R19 | Quizzes and glossary | Missing | Met | `QUIZZES` (`content.js:139`), one for each of the 4 steps; `GLOSSARY`, `viewGlossary` |
 | R20 | Phone and laptop, keyboard, contrast | Partial | Met, with a caveat | No horizontal overflow at 375 px or 1280 px on any page. Tooltips and code rows are keyboard reachable. Contrast was checked by eye and by the chart palette check only, not with an automated audit |
@@ -42,4 +42,4 @@ Checked by running `index.html` in Chrome with Playwright: Fast and Full trainin
 
 ## Python files
 
-`train.py`, `test.py` and `SentimentAnalysisModel.keras` are unchanged. The lab quotes `train.py` and `test.py` side by side with the JavaScript.
+`train.py`, `test.py` and `SentimentAnalysisModel.keras` are unchanged.

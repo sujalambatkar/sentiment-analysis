@@ -119,20 +119,6 @@ function showBanner() {
 const decodeReview = (ids) => ids.slice(ids[0] === ML.START ? 1 : 0)
   .map((id) => (id === ML.UNK ? "<UNK>" : state.data.words[id - 4])).join(" ");
 
-/* ---------- code side by side ---------- */
-function codePanel(pageId) {
-  if (!CODE[pageId]) return "";
-  return card("Code side by side",
-    el("p", { class: "hint" }, "Left: the Python from the course. Right: the JavaScript this page really runs. Point at a row to see which lines match."),
-    el("div", { class: "code-heads" }, el("span", {}, "Course code (Python / Keras)"), el("span", {}, "This page (JavaScript / TensorFlow.js)")),
-    ...CODE[pageId].map(([name, python]) => el("div", { class: "code-pair", tabindex: "0", "data-code": name },
-      el("pre", {}, python), el("pre", {}, ML.snippets[name] || ""))));
-}
-
-function running(name) {
-  document.querySelectorAll(".code-pair").forEach((row) => row.classList.toggle("running", row.dataset.code === name));
-}
-
 /* ---------- Step 1 ---------- */
 function viewUnderstand() {
   return [card("How does this message feel?", ...MESSAGES.map(([text, why]) => {
@@ -261,7 +247,6 @@ async function createModel() {
   const data = await loadData();
   disposeModel();
   state.model = ML.buildModel(data.numWords, data.maxLen);
-  running("build");
   log("Built a new, untrained model. This is model.summary():");
   state.model.summary(64, undefined, (line) => log(line));
 }
@@ -282,7 +267,6 @@ async function startTraining() {
     tensors = [training.x, training.y, validation.x, validation.y];
     log(`${mode.name} mode: ${training.n} reviews, ${options.epochs} epochs, batches of ${options.batchSize}. (The course uses 15,000 reviews, 20 epochs, batches of 512.)`);
     render();
-    running("fit");
     const model = state.model;
     const batches = Math.ceil(training.n / options.batchSize);
     let epoch = 0;
@@ -378,7 +362,6 @@ async function runEvaluation() {
   const data = state.data;
   const test = ML.toTensors(data.test, data.maxLen);
   try {
-    running("evaluate");
     log(`Testing on ${test.n} reviews the model has never seen…`);
     await nextFrame();
     const r = await ML.evaluate(state.model, test);
@@ -399,7 +382,6 @@ const makeMeta = () => ({
 
 async function saveModel() {
   try {
-    running("save");
     const meta = makeMeta();
     await ML.save(state.model, meta);
     state.testMeta = meta;
@@ -477,7 +459,6 @@ async function loadSaved() {
   try {
     const data = await loadData();
     checkFits(meta, data);
-    running("load");
     useTestModel(await ML.load(), meta);
     log(`Loaded the saved model (${meta.mode} mode, saved ${meta.saved}).`);
   } catch (error) {
@@ -546,7 +527,6 @@ function analyseSentence(text, out, quiet) {
   if (!tokens.length) { out.replaceChildren(el("p", {}, "Please write a sentence first.")); return; }
   const ids = ML.encode(tokens, d.wordIndex, d.numWords);
   const padded = Array.from(ML.padSequences([ids], d.maxLen));
-  running("predict");
 
   // Ask again with one word missing each time, to see which words matter.
   const checked = tokens.slice(0, 30);
@@ -675,8 +655,6 @@ function render() {
   $("log").textContent = (state.logs[page.id] || []).map((l) => l + "\n").join("");
 
   $("visual").replaceChildren(...VIEWS[page.id]());
-  $("code").replaceChildren(codePanel(page.id));
-  if (state.training) running("fit");
   drawCharts();
   renderQuiz(page);
   $("log").scrollTop = $("log").scrollHeight;

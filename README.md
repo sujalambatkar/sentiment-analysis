@@ -4,7 +4,7 @@ Teaching a computer to tell whether a movie review is good or bad. Course: Appli
 
 ## The lab (for students)
 
-`web_app/index.html` is a step-by-step lab that really trains a neural network in the browser with TensorFlow.js, using a real IMDB subset (5,000 training, 1,000 validation and 1,000 test reviews). It follows the course's four steps, prints a live log, shows the Python course code next to the JavaScript that actually runs, and ends with a page where students test their own sentences.
+`web_app/index.html` is a step-by-step lab that really trains a neural network in the browser with TensorFlow.js, using a real IMDB subset (5,000 training, 1,000 validation and 1,000 test reviews). It follows the course's four steps, prints a live log, and ends with a page where students test their own sentences.
 
 ### Run it
 

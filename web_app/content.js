@@ -109,33 +109,6 @@ const TOOLS = {
   "Saving / loading a model": ["Saving writes everything the model learned to a file. Loading reads it back.", "Training is slow and happens once. Using the model is fast and can happen many times.", ["evaluate", "implement"], "Model.save(\"SentimentAnalysisModel.keras\")", "await model.save(\"indexeddb://SentimentAnalysisModel\");"],
 };
 
-/* Python from train.py / test.py, paired with a "//@name" block in ml.js */
-const CODE = {
-  data: [
-    ["wordindex", "word_index = imdb.get_word_index()\nword_index = {k: (v + 3) for k, v in word_index.items()}\nword_index[\"<PAD>\"] = 0\nword_index[\"<START>\"] = 1\nword_index[\"<UNK>\"] = 2"],
-    ["tokenize", "tokenizer = RegexpTokenizer(r'\\w+')\ncleaned_data = tokenizer.tokenize(data)\n# then word.lower()"],
-    ["encode", "enconded_data = [1]\nfor word in x:\n  if word.lower() in word_index:\n    enconded_data.append(word_index[word.lower()])\n  else:\n    enconded_data.append(2)"],
-    ["pad", "train_data_padded = pad_sequences(x_train,\n  value=word_index[\"<PAD>\"], padding=\"post\", maxlen=250)"],
-    ["tensors", "x_val = train_data_padded[:10000]\nx_training = train_data_padded[10000:]\ny_val = y_train[:10000]\ny_training = y_train[10000:]"],
-  ],
-  train: [
-    ["build", "model = Sequential()\nmodel.add(Embedding(88000, 16))\nmodel.add(GlobalAveragePooling1D())\nmodel.add(Dense(16, activation=\"relu\"))\nmodel.add(Dense(1, activation=\"sigmoid\"))"],
-    ["compile", "model.compile(optimizer=\"adam\",\n  loss=\"binary_crossentropy\", metrics=[\"accuracy\"])\nprint(model.summary())"],
-    ["fit", "fitModel = Model.fit(x_training, y_training, epochs=20,\n  batch_size=512, validation_data=(x_val, y_val), verbose=1)"],
-  ],
-  evaluate: [
-    ["evaluate", "results = Model.evaluate(test_data_padded, y_test)\nprint(\"Loss: \", results[0])\nprint(\"Accuracy: \", results[1])"],
-    ["save", "Model.save(\"SentimentAnalysisModel.keras\")\nexit()"],
-  ],
-  implement: [
-    ["load", "text_model = keras.models.load_model(\"SentimentAnalysisModel.keras\")"],
-    ["tokenize", "cleaned_data = RegexpTokenizer(r'\\w+').tokenize(data)"],
-    ["encode", "enconded_data = [1]\nfor word in x:\n  if word.lower() in word_index:\n    enconded_data.append(word_index[word.lower()])\n  else:\n    enconded_data.append(2)"],
-    ["predict", "processed_data = keras.preprocessing.sequence.pad_sequences(\n  [enconded_data], value=word_index['<PAD>'], padding='post', maxlen=250)\npredict = text_model.predict(processed_data)"],
-    ["decide", "if predict[0] >= 0.5:\n  result = [1, \"good review\"]\nelse:\n  result = [0, \"bad review\"]"],
-  ],
-};
-
 const QUIZZES = {
   understand: { q: "Why is it hard to know how someone feels from a text message?",
     options: ["The text has no face or voice tone to show the feeling", "Text messages are always too long", "Computers cannot store words"], answer: 0,
